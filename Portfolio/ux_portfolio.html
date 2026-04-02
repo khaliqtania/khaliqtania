@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Name — UX & Product Designer</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+
+:root {
+  --black:   #0A0A0A;
+  --ink:     #1A1A1A;
+  --ink2:    #3D3D3D;
+  --muted:   #8A8A8A;
+  --rule:    #E8E8E8;
+  --surface: #F7F7F5;
+  --white:   #FFFFFF;
+  --accent:  #1246FF;
+  --accent2: #0A2AB4;
+  --green:   #00875A;
+  --amber:   #C47F00;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sans:  'Sora', sans-serif;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--white);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.cursor {
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none; z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: width 0.2s, height 0.2s, opacity 0.2s;
+}
+
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 60px; height: 60px;
+  background: rgba(255,255,255,0.94);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.nav-name {
+  font-family: var(--serif);
+  font-size: 17px; color: var(--ink);
+  text-decoration: none; letter-spacing: -0.2px;
+}
+
+.nav-links { display: flex; gap: 36px; list-style: none; align-items: center; }
+
+.nav-links a {
+  font-size: 13px; font-weight: 500;
+  color: var(--muted); text-decoration: none;
+  transition: color 0.15s;
+}
+
+.nav-links a:hover { color: var(--ink); }
+
+.nav-avail {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 12px; font-weight: 600; color: var(--green) !important;
+  padding: 6px 14px;
+  border: 1px solid rgba(0,135,90,0.25);
+  border-radius: 100px;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.nav-avail:hover { background: rgba(0,135,90,0.06); }
+
+.nav-avail::before {
+  content: '';
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green);
+  animation: blink 2.4s ease infinite;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.hero {
+  min-height: 100vh;
+  padding: 140px 60px 80px;
+  display: flex; flex-direction: column; justify-content: center;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hero-kicker {
+  font-size: 12px; font-weight: 600; letter-spacing: 2.5px;
+  text-transform: uppercase; color: var(--muted);
+  margin-bottom: 32px;
+}
+
+.hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(52px, 7.5vw, 96px);
+  line-height: 1.04; letter-spacing: -2.5px;
+  color: var(--ink); max-width: 1100px;
+  margin-bottom: 40px;
+}
+
+.hero h1 em { font-style: italic; color: var(--accent); }
+
+.hero-row {
+  display: flex; align-items: flex-end;
+  justify-content: space-between; gap: 40px; flex-wrap: wrap;
+}
+
+.hero-bio {
+  font-size: 17px; line-height: 1.8;
+  color: var(--ink2); font-weight: 300; max-width: 520px;
+}
+
+.hero-bio strong { font-weight: 600; color: var(--ink); }
+
+.hero-cta {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--accent); color: var(--white);
+  text-decoration: none;
+  padding: 14px 28px; border-radius: 100px;
+  font-size: 14px; font-weight: 600; letter-spacing: 0.2px;
+  white-space: nowrap; flex-shrink: 0;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.hero-cta:hover { background: var(--accent2); transform: translateY(-2px); }
+
+.scroll-hint {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--muted);
+  margin-top: 80px;
+}
+
+.scroll-hint::before { content:''; width:40px; height:1px; background:var(--rule); }
+
+.section-header {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding: 64px 60px 40px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.section-header h2 {
+  font-family: var(--serif);
+  font-size: 13px; font-weight: 400; font-style: italic;
+  color: var(--muted);
+}
+
+.section-header span {
+  font-size: 12px; font-weight: 500; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--rule);
+}
+
+.case-list { border-bottom: 1px solid var(--rule); }
+
+.case-item {
+  border-bottom: 1px solid var(--rule);
+  transition: background 0.2s;
+}
+
+.case-item:last-child { border-bottom: none; }
+.case-item:hover { background: var(--surface); }
+
+.case-topbar {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 20px 60px 0; gap: 16px;
+}
+
+.case-index {
+  font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--muted);
+}
+
+.case-topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.tag {
+  font-size: 11px; font-weight: 500;
+  padding: 3px 10px; border-radius: 100px;
+  border: 1px solid var(--rule); color: var(--muted);
+  white-space: nowrap;
+}
+
+.status-dot {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+
+.status-dot::before {
+  content: ''; width: 6px; height: 6px;
+  border-radius: 50%; background: currentColor;
+}
+
+.status-dot.shipped { color: var(--green); }
+.status-dot.progress { color: var(--amber); }
+
+.case-main {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 0; padding: 32px 60px 0;
+}
+
+.case-left { padding-right: 60px; padding-bottom: 56px; }
+
+.case-headline {
+  font-family: var(--serif);
+  font-size: clamp(28px, 3vw, 44px);
+  line-height: 1.12; letter-spacing: -0.8px;
+  color: var(--ink); margin-bottom: 12px;
+}
+
+.case-tagline {
+  font-size: 14px; line-height: 1.75;
+  color: var(--muted); font-weight: 300;
+  margin-bottom: 32px; max-width: 400px;
+}
+
+.metrics {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 1px; background: var(--rule);
+  border: 1px solid var(--rule);
+  border-radius: 10px; overflow: hidden;
+  margin-bottom: 28px;
+}
+
+.metric {
+  background: var(--white);
+  padding: 16px 14px;
+  transition: background 0.15s;
+}
+
+.case-item:hover .metric { background: var(--surface); }
+
+.metric-val {
+  font-family: var(--serif);
+  font-size: 26px; line-height: 1;
+  color: var(--ink); margin-bottom: 5px;
+  letter-spacing: -0.5px;
+}
+
+.metric-val.blue  { color: var(--accent); }
+.metric-val.green { color: var(--green); }
+.metric-val.amber { color: var(--amber); }
+
+.metric-desc {
+  font-size: 11px; line-height: 1.4;
+  color: var(--muted); font-weight: 400;
+}
+
+.process-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 28px; }
+
+.pill {
+  font-size: 11px; font-weight: 500; color: var(--ink2);
+  padding: 5px 12px;
+  background: var(--surface);
+  border-radius: 100px; border: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+.case-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 600; color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid transparent; padding-bottom: 1px;
+  transition: border-color 0.15s;
+}
+
+.case-link:hover { border-color: var(--accent); }
+.case-link svg { transition: transform 0.2s; }
+.case-link:hover svg { transform: translate(3px,-3px); }
+
+.case-right {
+  position: relative; overflow: hidden;
+  min-height: 380px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.vis-1 { background: linear-gradient(140deg, #EEF2FF 0%, #E0E7FF 100%); }
+.vis-2 { background: linear-gradient(140deg, #F0F9FF 0%, #DBEAFE 100%); }
+.vis-3 { background: linear-gradient(140deg, #F0FDF4 0%, #DCFCE7 100%); }
+
+.vis-shape {
+  position: absolute; border-radius: 50%; pointer-events: none;
+}
+
+.case-img-wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.case-img-wrap img { width:100%; height:100%; object-fit:cover; border-radius:0; display:none; }
+.case-img-wrap img.loaded { display:block; }
+
+.case-placeholder {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 12px; padding: 40px;
+  width: 100%; height: 100%; min-height: 380px;
+}
+
+.placeholder-frame {
+  width: 72px; height: 52px;
+  border: 1.5px dashed #C8C8C8; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.placeholder-label {
+  font-size: 12px; color: #B0B0B0;
+  text-align: center; line-height: 1.5; font-weight: 400;
+}
+
+.about {
+  display: grid; grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--rule);
+}
+
+.about-left {
+  padding: 80px 60px;
+  border-right: 1px solid var(--rule);
+}
+
+.about-left h2 {
+  font-family: var(--serif);
+  font-size: clamp(26px, 2.8vw, 38px);
+  line-height: 1.15; letter-spacing: -0.6px;
+  color: var(--ink); margin-bottom: 24px;
+}
+
+.about-left p {
+  font-size: 15px; line-height: 1.85;
+  color: var(--ink2); font-weight: 300; margin-bottom: 16px;
+}
+
+.about-left p strong { font-weight: 600; color: var(--ink); }
+
+.about-right { padding: 80px 60px; }
+
+.skill-group { margin-bottom: 32px; }
+
+.skill-group-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+}
+
+.skill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.skill {
+  font-size: 13px; font-weight: 400; color: var(--ink2);
+  padding: 6px 14px;
+  border: 1px solid var(--rule); border-radius: 6px;
+  background: var(--white);
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.skill:hover { border-color: var(--accent); color: var(--accent); }
+
+.process-section { padding: 80px 60px; border-bottom: 1px solid var(--rule); }
+
+.process-section h2 {
+  font-family: var(--serif);
+  font-size: 13px; font-style: italic; color: var(--muted);
+  margin-bottom: 56px;
+}
+
+.process-steps {
+  display: grid; grid-template-columns: repeat(5,1fr); gap: 0;
+}
+
+.process-step {
+  padding-right: 28px;
+  border-right: 1px solid var(--rule);
+}
+
+.process-step:last-child { border-right: none; padding-right: 0; padding-left: 28px; }
+.process-step:not(:first-child) { padding-left: 28px; }
+
+.ps-num {
+  font-family: var(--serif); font-size: 40px; line-height: 1;
+  color: var(--rule); margin-bottom: 16px; letter-spacing: -1px;
+}
+
+.ps-title { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+
+.ps-desc { font-size: 12px; line-height: 1.65; color: var(--muted); font-weight: 300; }
+
+.contact-section {
+  padding: 100px 60px;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; align-items: center;
+  border-bottom: 1px solid var(--rule);
+}
+
+.contact-section h2 {
+  font-family: var(--serif);
+  font-size: clamp(36px, 4.5vw, 60px);
+  line-height: 1.1; letter-spacing: -1.5px;
+  color: var(--ink); margin-bottom: 12px;
+}
+
+.contact-section h2 em { font-style: italic; color: var(--accent); }
+
+.contact-section p {
+  font-size: 15px; line-height: 1.8;
+  color: var(--muted); font-weight: 300; max-width: 360px;
+}
+
+.contact-right { display: flex; flex-direction: column; gap: 20px; }
+
+.contact-email {
+  font-family: var(--serif);
+  font-size: clamp(18px, 2vw, 26px); letter-spacing: -0.3px;
+  color: var(--ink); text-decoration: none;
+  border-bottom: 1.5px solid var(--rule); padding-bottom: 20px;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.contact-email:hover { color: var(--accent); border-color: var(--accent); }
+
+.contact-links { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.contact-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; color: var(--ink2);
+  text-decoration: none; padding: 8px 16px;
+  border: 1px solid var(--rule); border-radius: 6px;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.contact-link:hover { border-color: var(--ink); color: var(--ink); }
+
+footer {
+  padding: 24px 60px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+footer p { font-size: 12px; color: var(--muted); font-weight: 300; }
+
+.footer-mark {
+  font-family: var(--serif); font-size: 15px;
+  color: var(--muted); text-decoration: none;
+}
+
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.55s ease, transform 0.55s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 1024px) {
+  nav, .hero, .section-header, .case-topbar, .case-main,
+  .about-left, .about-right, .process-section, .contact-section, footer { padding-left:32px; padding-right:32px; }
+  .case-main { grid-template-columns: 1fr; }
+  .case-left { padding-right:0; padding-bottom:0; }
+  .case-right { min-height:280px; }
+  .about { grid-template-columns:1fr; }
+  .about-left { border-right:none; border-bottom:1px solid var(--rule); }
+  .process-steps { grid-template-columns:1fr 1fr; gap:32px; }
+  .process-step { border-right:none; padding:0 !important; }
+  .contact-section { grid-template-columns:1fr; gap:40px; }
+}
+
+@media (max-width: 640px) {
+  nav { padding:0 24px; }
+  .nav-links { display:none; }
+  .hero { padding:120px 24px 60px; }
+  .hero h1 { letter-spacing:-1.5px; }
+  .section-header, .case-topbar, .case-main,
+  .about-left, .about-right, .process-section, .contact-section, footer { padding-left:24px; padding-right:24px; }
+  .metrics { grid-template-columns:1fr 1fr; }
+  .process-steps { grid-template-columns:1fr; }
+  .case-topbar-right { display:none; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<nav>
+  <a href="#" class="nav-name">Your Name</a>
+  <ul class="nav-links">
+    <li><a href="#work">Work</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact" class="nav-avail">Open to roles</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-kicker">UX &amp; Product Designer · Enterprise SaaS · Remote</div>
+  <h1>I design <em>complex systems</em><br>that feel effortless</h1>
+  <div class="hero-row">
+    <p class="hero-bio">
+      <strong>UX Designer with 1–2 years of experience</strong> shipping enterprise
+      operations products — approval workflows, audit systems, and multi-tenant
+      settings architectures. Research-first. Every decision has a reason.
+    </p>
+    <a href="#work" class="hero-cta">
+      See my work
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M2 12L12 2M12 2H5M12 2v7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </a>
+  </div>
+  <div class="scroll-hint">Scroll to explore</div>
+</section>
+
+<div class="section-header" id="work">
+  <h2>Selected work — 3 case studies</h2>
+  <span>2023–2025</span>
+</div>
+
+<div class="case-list">
+
+  <!-- 01 -->
+  <div class="case-item reveal">
+    <div class="case-topbar">
+      <span class="case-index">01 — Action Center</span>
+      <div class="case-topbar-right">
+        <span class="tag">Approval Workflow</span>
+        <span class="tag">Role-Based UX</span>
+        <span class="tag">Enterprise SaaS</span>
+        <span class="status-dot shipped">Shipped</span>
+      </div>
+    </div>
+    <div class="case-main">
+      <div class="case-left">
+        <h2 class="case-headline">Unifying a fragmented approval hub for 3 user roles</h2>
+        <p class="case-tagline">Managers had no central place to see pending tasks. Approvals required navigating multiple pages. I redesigned the entire system — role-aware, inline, and shipped.</p>
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-val blue">~60%</div>
+            <div class="metric-desc">Fewer steps to complete an approval</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">3</div>
+            <div class="metric-desc">Role-based permission views built</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val green">Live</div>
+            <div class="metric-desc">Shipped to production</div>
+          </div>
+        </div>
+        <div class="process-row">
+          <span class="pill">Stakeholder interviews</span>
+          <span class="pill">Competitive analysis</span>
+          <span class="pill">Analytics review</span>
+          <span class="pill">Sole designer</span>
+        </div>
+        <a href="Action_Center_Case_Study_v2.pdf" class="case-link" target="_blank">
+          Read case study
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+            <path d="M1.5 11.5L11.5 1.5M11.5 1.5H4.5M11.5 1.5V8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </a>
+      </div>
+      <div class="case-right vis-1">
+        <div class="vis-shape" style="width:280px;height:280px;background:rgba(99,102,241,0.08);top:-60px;right:-60px;"></div>
+        <div class="vis-shape" style="width:160px;height:160px;background:rgba(99,102,241,0.06);bottom:-30px;left:20px;"></div>
+        <div class="case-img-wrap">
+          <img src="" alt="Action Center" id="img-1">
+          <div class="case-placeholder" id="ph-1">
+            <div class="placeholder-frame">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="1.5"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 8h20M8 3v5"/></svg>
+            </div>
+            <div class="placeholder-label">Add Action Center screens<br><span style="color:#D0D0D0;font-size:11px;">Replace with your Figma export</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02 -->
+  <div class="case-item reveal">
+    <div class="case-topbar">
+      <span class="case-index">02 — Profile Settings</span>
+      <div class="case-topbar-right">
+        <span class="tag">Information Architecture</span>
+        <span class="tag">White-Label UX</span>
+        <span class="tag">Settings Design</span>
+        <span class="status-dot shipped">Shipped</span>
+      </div>
+    </div>
+    <div class="case-main">
+      <div class="case-left">
+        <h2 class="case-headline">Scaling a single settings page into a white-label-ready system</h2>
+        <p class="case-tagline">One flat page couldn't support three user types or white-label partners. I redesigned the IA and built a structured, role-aware hub that enabled a new business model.</p>
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-val blue">3×</div>
+            <div class="metric-desc">User types now served vs. one before</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">1→5</div>
+            <div class="metric-desc">Settings sections (was 1 flat page)</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val green">Live</div>
+            <div class="metric-desc">White-label enabled &amp; shipped</div>
+          </div>
+        </div>
+        <div class="process-row">
+          <span class="pill">Stakeholder interviews</span>
+          <span class="pill">Competitive analysis</span>
+          <span class="pill">Analytics review</span>
+          <span class="pill">IA mapping</span>
+        </div>
+        <a href="Profile_Settings_Case_Study.pdf" class="case-link" target="_blank">
+          Read case study
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+            <path d="M1.5 11.5L11.5 1.5M11.5 1.5H4.5M11.5 1.5V8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </a>
+      </div>
+      <div class="case-right vis-2">
+        <div class="vis-shape" style="width:240px;height:240px;background:rgba(14,165,233,0.08);bottom:-40px;right:-40px;"></div>
+        <div class="vis-shape" style="width:120px;height:120px;background:rgba(14,165,233,0.06);top:30px;left:30px;"></div>
+        <div class="case-img-wrap">
+          <img src="" alt="Profile Settings" id="img-2">
+          <div class="case-placeholder" id="ph-2">
+            <div class="placeholder-frame">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
+            </div>
+            <div class="placeholder-label">Add Profile Settings screens<br><span style="color:#D0D0D0;font-size:11px;">Before + after welcome</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 03 -->
+  <div class="case-item reveal">
+    <div class="case-topbar">
+      <span class="case-index">03 — Payment Tracker &amp; Audit History</span>
+      <div class="case-topbar-right">
+        <span class="tag">Data Visibility</span>
+        <span class="tag">Compliance UX</span>
+        <span class="tag">0→1 Feature</span>
+        <span class="status-dot progress">In development</span>
+      </div>
+    </div>
+    <div class="case-main">
+      <div class="case-left">
+        <h2 class="case-headline">Replacing manual payment tracking with a real-time audit system</h2>
+        <p class="case-tagline">Payments disappeared after submission. Support teams tracked issues in spreadsheets. Compliance had no audit trail. Built from scratch — the most research-intensive project in this portfolio.</p>
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-val blue">4</div>
+            <div class="metric-desc">Research methods — interviews to analytics</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">0→1</div>
+            <div class="metric-desc">Audit trail created where none existed</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val amber">⚙</div>
+            <div class="metric-desc">In active development</div>
+          </div>
+        </div>
+        <div class="process-row">
+          <span class="pill">User interviews</span>
+          <span class="pill">Stakeholder meetings</span>
+          <span class="pill">Competitive analysis</span>
+          <span class="pill">Analytics review</span>
+        </div>
+        <a href="Payment_Tracker_Case_Study.pdf" class="case-link" target="_blank">
+          Read case study
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+            <path d="M1.5 11.5L11.5 1.5M11.5 1.5H4.5M11.5 1.5V8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </a>
+      </div>
+      <div class="case-right vis-3">
+        <div class="vis-shape" style="width:260px;height:260px;background:rgba(5,150,105,0.07);top:-50px;right:-50px;"></div>
+        <div class="vis-shape" style="width:140px;height:140px;background:rgba(5,150,105,0.05);bottom:20px;left:-20px;"></div>
+        <div class="case-img-wrap">
+          <img src="" alt="Payment Tracker" id="img-3">
+          <div class="case-placeholder" id="ph-3">
+            <div class="placeholder-frame">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="1.5"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 14h4M14 14h4"/></svg>
+            </div>
+            <div class="placeholder-label">Add Payment Tracker screens<br><span style="color:#D0D0D0;font-size:11px;">Summary page + audit trail</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="section-header" id="about">
+  <h2>About me</h2>
+  <span>Background</span>
+</div>
+
+<div class="about reveal">
+  <div class="about-left">
+    <h2>I design for people who use software every day at work</h2>
+    <p>My focus is <strong>enterprise operations SaaS</strong> — the kind of product where getting UX wrong means missed approvals, compliance failures, and frustrated teams. I've spent 1–2 years designing real features that shipped on real products.</p>
+    <p>I bring a <strong>research-first approach</strong> to everything. Before opening Figma, I run stakeholder interviews, competitive analysis, and analytics review. Every design choice has a reason I can defend in a review.</p>
+    <p>Looking for a <strong>remote UX or Product Designer role</strong> at a mid-size tech company where complex, meaningful products are the norm.</p>
+  </div>
+  <div class="about-right">
+    <div class="skill-group">
+      <div class="skill-group-label">Research</div>
+      <div class="skill-row">
+        <span class="skill">User Interviews</span>
+        <span class="skill">Stakeholder Alignment</span>
+        <span class="skill">Competitive Analysis</span>
+        <span class="skill">Analytics Review</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <div class="skill-group-label">Design</div>
+      <div class="skill-row">
+        <span class="skill">Information Architecture</span>
+        <span class="skill">Interaction Design</span>
+        <span class="skill">Wireframing</span>
+        <span class="skill">High-Fidelity UI</span>
+        <span class="skill">Design Systems</span>
+        <span class="skill">Figma</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <div class="skill-group-label">Specialty</div>
+      <div class="skill-row">
+        <span class="skill">Role-Based UX</span>
+        <span class="skill">Enterprise SaaS</span>
+        <span class="skill">Approval Workflows</span>
+        <span class="skill">White-Label Systems</span>
+        <span class="skill">Compliance UX</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-header" id="process">
+  <h2>How I work</h2>
+  <span>Process</span>
+</div>
+
+<div class="process-section reveal">
+  <h2>Research-grounded from day one — every decision earns its place</h2>
+  <div class="process-steps">
+    <div class="process-step">
+      <div class="ps-num">01</div>
+      <div class="ps-title">Discover</div>
+      <div class="ps-desc">User interviews, stakeholder sessions, analytics review — before any design starts</div>
+    </div>
+    <div class="process-step">
+      <div class="ps-num">02</div>
+      <div class="ps-title">Define</div>
+      <div class="ps-desc">Problem framing, user segmentation, IA mapping, stakeholder alignment on priorities</div>
+    </div>
+    <div class="process-step">
+      <div class="ps-num">03</div>
+      <div class="ps-title">Research</div>
+      <div class="ps-desc">Competitive analysis to find validated patterns and avoid reinventing the wheel</div>
+    </div>
+    <div class="process-step">
+      <div class="ps-num">04</div>
+      <div class="ps-title">Design</div>
+      <div class="ps-desc">Wireframes to high-fidelity, iterated with stakeholder and dev feedback</div>
+    </div>
+    <div class="process-step">
+      <div class="ps-num">05</div>
+      <div class="ps-title">Ship</div>
+      <div class="ps-desc">Dev collaboration, spec annotation, QA — all the way to production</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-header" id="contact">
+  <h2>Let's talk</h2>
+  <span>Contact</span>
+</div>
+
+<div class="contact-section reveal">
+  <div>
+    <h2>Open to<br><em>remote roles</em><br>right now</h2>
+    <p>Looking for UX Designer and Product Designer roles at mid-size tech companies. I respond within 24 hours.</p>
+  </div>
+  <div class="contact-right">
+    <a href="mailto:your.email@example.com" class="contact-email">your.email@example.com</a>
+    <div class="contact-links">
+      <a href="https://linkedin.com/in/yourprofile" class="contact-link" target="_blank">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-4 0v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+        LinkedIn
+      </a>
+      <a href="https://dribbble.com" class="contact-link" target="_blank">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
+        Dribbble
+      </a>
+      <a href="#" class="contact-link">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
+        Resume / CV
+      </a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <a href="#" class="footer-mark">Your Name</a>
+  <p>UX &amp; Product Designer · Remote · Open to new roles</p>
+</footer>
+
+<script>
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top  = e.clientY + 'px';
+});
+document.querySelectorAll('a,button').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.width='20px'; cursor.style.height='20px'; cursor.style.opacity='0.45'; });
+  el.addEventListener('mouseleave', () => { cursor.style.width='8px';  cursor.style.height='8px';  cursor.style.opacity='1'; });
+});
+
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+window.loadScreen = function(n, src) {
+  const img = document.getElementById('img-'+n);
+  const ph  = document.getElementById('ph-'+n);
+  if(!img||!ph) return;
+  img.src = src;
+  img.onload = () => { img.classList.add('loaded'); ph.style.display='none'; };
+};
+
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const t = document.querySelector(a.getAttribute('href'));
+    if(t){ e.preventDefault(); t.scrollIntoView({ behavior:'smooth' }); }
+  });
+});
+</script>
+</body>
+</html>
